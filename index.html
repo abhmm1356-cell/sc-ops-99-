@@ -188,7 +188,7 @@
             type="url"
             dir="ltr"
             autocomplete="url"
-            placeholder="https://script.google.com/macros/s/.../exec"
+            placeholder="https://script.google.com/macros/s/AKfycbwd7ZUuxYnEWZlNzF2jgcopnEBVV7y--6XiU9q7qG6_r5pAAET3VkFaMCuij4slhIqV/exec"
             class="sc-input w-full text-left"
           />
           <p id="loginApiSavedHint" class="hidden text-xs text-emerald-300 font-semibold">✅ رابط السيرفر محفوظ وجاهز للاتصال الفوري</p>
@@ -200,7 +200,7 @@
             <input
               id="loginPin"
               type="password"
-              inputmode="numeric"
+              inputmode="text"
               autocomplete="current-password"
               required
               placeholder="أدخل الرقم السري"
@@ -269,12 +269,12 @@
             type="button"
             id="syncNowBtn"
             class="px-3 sm:px-3.5 py-2 rounded-xl bg-[#211b11] hover:bg-[#2d2415] border border-[#D4AF37]/40 text-[#f2cf66] text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer"
-          >تحديث</button>
+          >🔄 تحديث حي الآن</button>
           <button
             type="button"
             id="logoutBtn"
             class="px-2.5 sm:px-3 py-2 rounded-xl bg-[#1a1412] hover:bg-red-950/60 border border-white/10 text-[#e7dcc4] text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer"
-          >خروج</button>
+          >تسجيل خروج آمن</button>
         </div>
       </div>
     </header>
@@ -478,9 +478,10 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-lg font-extrabold text-[#f2cf66]">الطلبات الواردة</h2>
-              <p class="text-xs text-[#b6aa92]">تحديث تلقائي كل 15 ثانية لجميع الفروع</p>
+              <p class="text-xs text-[#b6aa92]">تحديث تلقائي كل 30 ثانية لجميع الفروع · الطلبات الجديدة في الأعلى</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="ordersConnectBtBtn" class="sc-touch-btn px-3 bg-[#1b150d] border border-[#D4AF37]/40 text-[#f2cf66] text-xs cursor-pointer">🖨️ ربط طابعة بلوتوث</button>
               <select id="receiptPaperSize" aria-label="مقاس ورق الطباعة الحرارية" class="sc-input py-2 px-3 min-h-[44px]">
                 <option value="80mm">ورق حراري 80mm</option>
                 <option value="58mm">ورق حراري 58mm</option>
@@ -498,9 +499,10 @@
             </select>
             <select id="ordersStatusFilter" class="sc-input w-full">
               <option value="ALL">كل الحالات</option>
+              <option value="Pending">قيد المراجعة (جديد)</option>
               <option value="Preparing">قيد التجهيز</option>
               <option value="Ready">جاهز للاستلام</option>
-              <option value="Delivered">تم التوصيل</option>
+              <option value="Delivering">جاري التوصيل</option>
               <option value="Completed">مكتمل</option>
               <option value="Cancelled">ملغي</option>
             </select>
@@ -625,7 +627,11 @@
                   <span class="text-sm font-bold text-[#f7f3ea]">تفعيل تجميع واستبدال نقاط الولاء</span>
                   <input id="loyIsActive" type="checkbox" checked class="w-5 h-5 accent-[#D4AF37]" />
                 </label>
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div class="space-y-1">
+                    <label for="loyPointsPer100" class="block text-xs font-bold text-[#b6aa92]">نقاط لكل 100 ج.م</label>
+                    <input id="loyPointsPer100" type="number" inputmode="numeric" min="1" step="1" value="10" class="sc-input w-full tabular-nums" />
+                  </div>
                   <div class="space-y-1">
                     <label for="loyPointValue" class="block text-xs font-bold text-[#b6aa92]">قيمة النقطة (ج.م)</label>
                     <input id="loyPointValue" type="number" inputmode="decimal" min="0.05" step="0.05" value="0.5" class="sc-input w-full tabular-nums" />
@@ -657,12 +663,34 @@
             </div>
 
             <div class="sc-panel rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base font-extrabold text-[#f2cf66]">🖨️ الطابعة الحرارية والبلوتوث (ESC/POS)</h3>
+                <span id="btPrinterStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-[#110e0a] border border-white/15 text-[#b6aa92]">⚪ غير متصلة (طباعة النظام)</span>
+              </div>
+              <p class="text-xs text-[#b6aa92] leading-relaxed">
+                يدعم البون العربي 100% عبر رسم الفاتورة كصورة عالية التباين (Raster ESC/POS) وإرسالها فوراً لطابعات البلوتوث الحرارية، مع بديل طباعة درج الكاشير المباشر.
+              </p>
+              <div class="space-y-1">
+                <label for="settingsReceiptPaperSize" class="block text-xs font-bold text-[#b6aa92]">عرض ورق الفاتورة الحرارية</label>
+                <select id="settingsReceiptPaperSize" class="sc-input w-full">
+                  <option value="80mm">80mm (عرض 576 نقطة — الكاشير القياسي)</option>
+                  <option value="58mm">58mm (عرض 384 نقطة — الطابعة المحمولة)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" id="connectBluetoothPrinterBtn" class="sc-btn-gold text-xs sm:text-sm cursor-pointer">🔗 ربط طابعة بلوتوث</button>
+                <button type="button" id="testBluetoothPrinterBtn" class="sc-touch-btn px-3 bg-[#211b11] border border-[#D4AF37]/40 text-[#f2cf66] text-xs sm:text-sm cursor-pointer">🧪 اختبار الطباعة</button>
+                <button type="button" id="disconnectBluetoothPrinterBtn" class="hidden sc-touch-btn px-3 bg-red-950/50 border border-red-500/40 text-red-200 text-xs sm:text-sm cursor-pointer">🔌 فصل الطابعة</button>
+              </div>
+            </div>
+
+            <div class="sc-panel rounded-2xl p-4 sm:p-5 space-y-4">
               <h3 class="text-base font-extrabold text-[#f2cf66]">الأمان ورابط السيرفر</h3>
 
               <form id="pinForm" class="space-y-2.5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <input id="newPinInput" type="password" inputmode="numeric" placeholder="الرقم السري الجديد" class="sc-input w-full" />
-                  <input id="confirmPinInput" type="password" inputmode="numeric" placeholder="تأكيد الرقم السري" class="sc-input w-full" />
+                  <input id="newPinInput" type="password" inputmode="text" placeholder="الرقم السري الجديد" class="sc-input w-full" />
+                  <input id="confirmPinInput" type="password" inputmode="text" placeholder="تأكيد الرقم السري" class="sc-input w-full" />
                 </div>
                 <button type="submit" id="updatePinBtn" class="sc-touch-btn w-full bg-[#241d11] border border-[#D4AF37]/40 text-[#f2cf66] text-sm cursor-pointer">تغيير الرقم السري للإدارة</button>
               </form>
@@ -837,6 +865,20 @@
     </div>
   </div>
 
+  <!-- Explicit Delete / Dangerous Action Confirmation Modal -->
+  <div id="confirmActionModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sc-panel w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl border border-[#D4AF37]/45">
+      <div class="space-y-1.5">
+        <h3 id="confirmModalTitle" class="text-lg font-extrabold text-[#f2cf66]">تأكيد الحذف النهائي</h3>
+        <p id="confirmModalMessage" class="text-sm text-[#e7dcc4] leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="confirmModalCancelBtn" class="sc-touch-btn bg-[#1c1610] border border-white/15 text-[#e7dcc4] text-sm cursor-pointer">إلغاء</button>
+        <button type="button" id="confirmModalProceedBtn" class="sc-touch-btn bg-red-700 hover:bg-red-600 border border-red-400 text-white text-sm cursor-pointer">تأكيد الحذف نهائياً</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden standalone quick-upload input for 1-tap photo from any product card -->
   <input id="cardQuickImageInput" type="file" accept="image/*" class="hidden" />
 
@@ -952,14 +994,23 @@
           announcementActive: false,
           promoPopupEnabled: true,
           loyaltyEnabled: true,
+          loyaltyPointsPer100: 10,
           loyaltyPointValue: 0.5,
           loyaltyMinRedeem: 10,
           deliveryZones: DEFAULT_DELIVERY_ZONES.map((z) => Object.assign({}, z))
         },
         receiptPaperSize: "80mm",
+        btPrinter: {
+          device: null,
+          server: null,
+          characteristic: null,
+          connected: false,
+          name: ""
+        },
         quickUploadTargetId: 0,
         confirmDeleteKey: "",
         confirmDeleteTimer: null,
+        pendingConfirmHandler: null,
         ordersPollTimer: null,
         isPollingOrders: false,
         knownOrderIds: new Set(),
@@ -991,6 +1042,11 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
+      }
+      const escapeHTML = escapeHtml;
+
+      function cleanPhoneDigits(rawPhone) {
+        return normalizeDigits(rawPhone).replace(/[^0-9]/g, "");
       }
 
       function normalizeDigits(str) {
@@ -1092,9 +1148,10 @@
         const priceNum = Number(normalizeDigits(it.price !== undefined ? it.price : it.Price)) || 0;
         const oldRaw = Number(normalizeDigits(it.oldPrice !== undefined ? it.oldPrice : (it.old_price !== undefined ? it.old_price : it.OldPrice))) || 0;
         const uRaw = String(it.unitType || it.UnitType || "").trim().toLowerCase();
+        const isByWeight = parseBoolVal(it.by_weight !== undefined ? it.by_weight : it.byWeight, false);
         const unitType = ["weight", "cup", "box", "piece"].includes(uRaw)
           ? uRaw
-          : (it.by_weight ? "weight" : "piece");
+          : (uRaw.includes("كيلو") || isByWeight ? "weight" : "piece");
         const imgUrl = String(it.img || it.image || it.ImageURL || "").trim();
         const b26 = parseBoolVal(it.branch_26 !== undefined ? it.branch_26 : it.Branch_26, true);
         const b18 = parseBoolVal(it.branch_18 !== undefined ? it.branch_18 : it.Branch_18, true);
@@ -1428,8 +1485,14 @@
           const data = await res.json();
           if (!data || data.ok !== true) {
             const msg = translateServerError(data);
-            if (data && (data.error === "SESSION_EXPIRED" || data.error === "UNAUTHORIZED") && bodyObj.action !== "adminLogin") {
-              lockSession(msg, false);
+            const errCode = String((data && data.error) || "").trim().toUpperCase();
+            if (errCode === "SESSION_EXPIRED" || errCode === "UNAUTHORIZED" || errCode === "ACCOUNT_LOCKED") {
+              if (bodyObj.action !== "adminLogin") {
+                lockSession(msg, false);
+              } else {
+                STATE.sessionToken = "";
+                try { sessionStorage.removeItem(STORAGE_TOKEN_KEY); } catch (e) {}
+              }
             }
             throw new Error(msg);
           }
@@ -1451,7 +1514,7 @@
       /* ==================== Session & Auth ==================== */
 
       function resolveApiUrl() {
-        const MIGRATION_KEY = "sc26_api_migrated_20261213";
+        const MIGRATION_KEY = "sc26_api_migrated_20261217_exec";
         let paramUrl = "";
         try {
           const params = new URLSearchParams(window.location.search);
@@ -1654,6 +1717,9 @@
               true
             );
           }
+          if (data.loyalty.loyaltyPointsPer100 !== undefined || data.loyalty.pointsPer100 !== undefined) {
+            STATE.settings.loyaltyPointsPer100 = Number(data.loyalty.loyaltyPointsPer100 ?? data.loyalty.pointsPer100) || 10;
+          }
           if (data.loyalty.loyaltyPointValue !== undefined || data.loyalty.pointValue !== undefined) {
             STATE.settings.loyaltyPointValue = Number(data.loyalty.loyaltyPointValue ?? data.loyalty.pointValue) || 0.5;
           }
@@ -1699,7 +1765,7 @@
           finally {
             STATE.isPollingOrders = false;
           }
-        }, 15000);
+        }, 30000);
       }
 
       function stopOrdersPoll() {
@@ -1724,8 +1790,14 @@
         STATE.idleTimer = null;
         clearTimeout(STATE.confirmDeleteTimer);
         STATE.confirmDeleteTimer = null;
+        STATE.pendingConfirmHandler = null;
         clearTimeout(toastTimer);
         toastTimer = null;
+        try {
+          if (STATE.btPrinter && STATE.btPrinter.device && STATE.btPrinter.device.gatt && STATE.btPrinter.device.gatt.connected) {
+            STATE.btPrinter.device.gatt.disconnect();
+          }
+        } catch (e) {}
         if (pwaManifestBlobUrl) {
           try { URL.revokeObjectURL(pwaManifestBlobUrl); } catch (e) {}
           pwaManifestBlobUrl = "";
@@ -1808,7 +1880,7 @@
                 return canvas.toDataURL(mime, q);
               };
 
-              let quality = 0.78;
+              let quality = 0.8;
               let targetMime = "image/webp";
               let dataUrl = encodeCanvas(w, h, targetMime, quality);
               if (!dataUrl || !dataUrl.startsWith("data:image/webp")) {
@@ -2086,7 +2158,6 @@
           const isAvail = item.available !== false;
           const hasImg = isSafeHttpUrl(item.img);
           const hasDisc = Number(item.oldPrice) > Number(item.price);
-          const isConfirmDel = STATE.confirmDeleteKey === `prod-${item.id}`;
           const activeBranches = [
             item.branch_26 !== false ? "26" : "",
             item.branch_18 !== false ? "18" : "",
@@ -2113,10 +2184,11 @@
                       ${isAvail ? "✅ متوفر" : "⛔ نفد"}
                     </span>
                   </div>
-                  <p class="text-xs text-[#b6aa92] truncate">
-                    #${item.id} · ${escapeHtml(item.category)} · ${getUnitLabel(item.unitType)} · فروع (${activeBranches})
-                    ${hasDisc ? ` · بدل <span class="line-through tabular-nums">${item.oldPrice} ج</span>` : ""}
-                  </p>
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs text-[#b6aa92]">
+                    <span class="px-2 py-0.5 rounded-lg bg-[#241d11] border border-[#D4AF37]/35 text-[#f2cf66] font-extrabold shrink-0">${getUnitLabel(item.unitType)}</span>
+                    <span class="truncate">#${item.id} · ${escapeHtml(item.category)} · فروع (${activeBranches})</span>
+                    ${hasDisc ? `<span class="line-through tabular-nums text-red-300/80">${item.oldPrice} ج</span>` : ""}
+                  </div>
                 </div>
               </div>
 
@@ -2161,12 +2233,8 @@
                 <button
                   type="button"
                   data-delete-product="${item.id}"
-                  class="sc-touch-btn px-2 border text-xs cursor-pointer ${
-                    isConfirmDel
-                      ? "bg-red-600 border-red-400 text-white"
-                      : "bg-red-950/35 border-red-500/30 text-red-300"
-                  }"
-                >${isConfirmDel ? "تأكيد؟" : "حذف"}</button>
+                  class="sc-touch-btn px-2 border text-xs cursor-pointer bg-red-950/35 border-red-500/30 text-red-300"
+                >حذف</button>
               </div>
             </article>
           `;
@@ -2236,34 +2304,57 @@
         }
       }
 
+      function openConfirmModal(opts) {
+        const modal = $("confirmActionModal");
+        if (!modal) return;
+        if ($("confirmModalTitle")) $("confirmModalTitle").textContent = opts.title || "تأكيد الحذف النهائي";
+        if ($("confirmModalMessage")) $("confirmModalMessage").textContent = opts.message || "هل أنت متأكد من تنفيذ هذا الإجراء؟ لا يمكن التراجع عنه.";
+        const proceedBtn = $("confirmModalProceedBtn");
+        if (proceedBtn) {
+          proceedBtn.textContent = opts.confirmLabel || "تأكيد الحذف نهائياً";
+          proceedBtn.disabled = false;
+        }
+        STATE.pendingConfirmHandler = typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+        modal.classList.remove("hidden");
+      }
+
+      function closeConfirmModal() {
+        $("confirmActionModal")?.classList.add("hidden");
+        STATE.pendingConfirmHandler = null;
+      }
+
       async function deleteProductById(itemId, btn) {
-        const delKey = `prod-${itemId}`;
-        if (STATE.confirmDeleteKey !== delKey) {
-          STATE.confirmDeleteKey = delKey;
-          clearTimeout(STATE.confirmDeleteTimer);
-          STATE.confirmDeleteTimer = setTimeout(() => {
-            STATE.confirmDeleteKey = "";
-            renderProducts();
-          }, 4000);
-          renderProducts();
-          showToast("اضغط «تأكيد؟» مرة أخرى خلال 4 ثوانٍ لإتمام الحذف", "info");
-          return;
-        }
-        STATE.confirmDeleteKey = "";
-        setButtonLoading(btn, true, "...");
-        try {
-          const res = await callApi({ action: "deleteProduct", id: Number(itemId) });
-          if (Array.isArray(res.items)) STATE.items = res.items.map(normalizeItem).sort((a, b) => a.id - b.id);
-          updateLastSyncLabel();
-          publishLiveUpdateToCustomers("product_deleted");
-          renderCategoryFilters();
-          renderProducts();
-          showToast("تم حذف الصنف وتحديث المنيو بنجاح ✅");
-        } catch (err) {
-          showToast(err.message, "error");
-        } finally {
-          setButtonLoading(btn, false);
-        }
+        const item = STATE.items.find((x) => x.id === Number(itemId));
+        const itemName = item ? item.name : `#${itemId}`;
+        openConfirmModal({
+          title: "تأكيد حذف الصنف",
+          message: `سيتم حذف الصنف "${itemName}" نهائياً من قاعدة البيانات ومن المنيو المباشر للعملاء. هل تريد المتابعة؟`,
+          confirmLabel: "نعم، احذف الصنف",
+          onConfirm: async (proceedBtn) => {
+            setButtonLoading(proceedBtn, true, "جاري الحذف...");
+            setButtonLoading(btn, true, "...");
+            try {
+              const res = await callApi({ action: "deleteProduct", id: Number(itemId) });
+              if (Array.isArray(res.items)) {
+                STATE.items = res.items.map(normalizeItem).sort((a, b) => a.id - b.id);
+              } else {
+                STATE.items = STATE.items.filter((x) => x.id !== Number(itemId));
+              }
+              updateLastSyncLabel();
+              publishLiveUpdateToCustomers("product_deleted");
+              renderCategoryFilters();
+              renderProducts();
+              renderDiscountCategoryOptions();
+              closeConfirmModal();
+              showToast(`تم حذف "${itemName}" وتحديث المنيو بنجاح ✅`);
+            } catch (err) {
+              showToast(err.message, "error");
+            } finally {
+              setButtonLoading(proceedBtn, false);
+              setButtonLoading(btn, false);
+            }
+          }
+        });
       }
 
       function populateProductModalCategories(selectedCat) {
@@ -2433,26 +2524,41 @@
       function normalizeOrderStatusKey(raw) {
         const s = String(raw || "").trim();
         const l = s.toLowerCase();
-        if (!s || l === "preparing" || s.includes("مراجعة") || s.includes("تجهيز")) return "Preparing";
+        if (!s || l === "pending" || l === "new" || s.includes("مراجعة") || s.includes("جديد")) return "Pending";
+        if (l === "preparing" || s.includes("تجهيز") || s.includes("تحضير")) return "Preparing";
         if (l === "ready" || s.includes("جاهز")) return "Ready";
-        if (l === "delivered" || s.includes("توصيل") || s.includes("تسليم")) return "Delivered";
+        if (l === "delivering" || l === "delivered" || s.includes("توصيل") || s.includes("دليفري") || s.includes("تسليم")) return "Delivering";
         if (l === "completed" || s.includes("مكتمل")) return "Completed";
         if (l === "cancelled" || l === "canceled" || s.includes("ملغ")) return "Cancelled";
-        return "Preparing";
+        return "Pending";
       }
 
       function formatOrderStatusAr(raw) {
         const k = normalizeOrderStatusKey(raw);
+        if (k === "Pending") return "قيد المراجعة";
+        if (k === "Preparing") return "قيد التجهيز";
         if (k === "Ready") return "جاهز للاستلام";
-        if (k === "Delivered") return "تم التوصيل";
+        if (k === "Delivering") return "جاري التوصيل";
         if (k === "Completed") return "مكتمل";
         if (k === "Cancelled") return "ملغي";
-        return "قيد التجهيز";
+        return "قيد المراجعة";
+      }
+
+      function getOrderSortRank(statusKey) {
+        if (statusKey === "Pending") return 0;
+        if (statusKey === "Preparing") return 1;
+        if (statusKey === "Ready") return 2;
+        if (statusKey === "Delivering") return 3;
+        if (statusKey === "Completed") return 4;
+        return 5;
       }
 
       function updateOrdersBadges() {
-        const pendingCount = STATE.orders.filter((o) => normalizeOrderStatusKey(o.status || o.Status) === "Preparing").length;
-        const txt = pendingCount > 0 ? `(${pendingCount})` : "";
+        const activeCount = STATE.orders.filter((o) => {
+          const st = normalizeOrderStatusKey(o.status || o.Status);
+          return st === "Pending" || st === "Preparing";
+        }).length;
+        const txt = activeCount > 0 ? `(${activeCount})` : "";
         if ($("desktopOrdersCount")) $("desktopOrdersCount").textContent = txt;
         if ($("mobileOrdersCount")) $("mobileOrdersCount").textContent = txt;
       }
@@ -2464,13 +2570,24 @@
         const brF = $("ordersBranchFilter")?.value || "ALL";
         const stF = $("ordersStatusFilter")?.value || "ALL";
 
-        const filtered = STATE.orders.filter((o) => {
-          const bId = String(o.branchId || o.BranchID || "Branch_26");
-          const statusKey = normalizeOrderStatusKey(o.status || o.Status);
-          if (brF !== "ALL" && bId !== brF) return false;
-          if (stF !== "ALL" && statusKey !== stF) return false;
-          return true;
-        });
+        const filtered = STATE.orders
+          .filter((o) => {
+            const bId = String(o.branchId || o.BranchID || "Branch_26");
+            const statusKey = normalizeOrderStatusKey(o.status || o.Status);
+            if (brF !== "ALL" && bId !== brF) return false;
+            if (stF !== "ALL" && statusKey !== stF) return false;
+            return true;
+          })
+          .slice()
+          .sort((a, b) => {
+            const ra = getOrderSortRank(normalizeOrderStatusKey(a.status || a.Status));
+            const rb = getOrderSortRank(normalizeOrderStatusKey(b.status || b.Status));
+            if (ra !== rb) return ra - rb;
+            const idA = Number(normalizeDigits(a.orderId || a.OrderID || 0)) || 0;
+            const idB = Number(normalizeDigits(b.orderId || b.OrderID || 0)) || 0;
+            if (idA !== idB) return idB - idA;
+            return String(b.orderId || b.OrderID || "").localeCompare(String(a.orderId || a.OrderID || ""));
+          });
 
         const totalRev = filtered.reduce((acc, o) => acc + (Number(o.total || o.Total) || 0), 0);
         if ($("ordersStatsLine")) {
@@ -2486,7 +2603,10 @@
           const oid = escapeHtml(o.orderId || o.OrderID || "");
           const branch = escapeHtml(o.branchId || o.BranchID || "Branch_26");
           const name = escapeHtml(o.customerName || o.CustomerName || "عميل");
-          const phone = escapeHtml(o.phone || o.Phone || "");
+          const rawPhone = String(o.phone || o.Phone || "");
+          const phoneDigits = cleanPhoneDigits(rawPhone);
+          const waDigits = phoneDigits.startsWith("20") ? phoneDigits : (phoneDigits ? `2${phoneDigits}` : "");
+          const waMsg = encodeURIComponent(`أهلاً بك يا ${o.customerName || "فندم"} في حلواني ومخبز سويت سيتي 1999 👑 بخصوص طلبك رقم #${o.orderId || o.OrderID || ""}`);
           const total = Number(o.total || o.Total || 0);
           const statusKey = normalizeOrderStatusKey(o.status || o.Status);
           const statusLabel = formatOrderStatusAr(statusKey);
@@ -2499,12 +2619,12 @@
           const gpsHref = resolveOrderGpsUrl(o);
           const timeStr = `${escapeHtml(o.date || o.Date || "")} ${escapeHtml(o.time || o.Time || "")}`.trim();
 
-          const statusColor = (statusKey === "Delivered" || statusKey === "Completed")
+          const statusColor = (statusKey === "Delivering" || statusKey === "Completed")
             ? "text-emerald-300"
             : (statusKey === "Cancelled" ? "text-red-300" : (statusKey === "Ready" ? "text-sky-300" : "text-[#f2cf66]"));
 
           return `
-            <article class="sc-panel rounded-2xl p-4 space-y-3">
+            <article class="sc-panel rounded-2xl p-4 space-y-3 ${statusKey === "Pending" ? "border-[#D4AF37]/60" : ""}">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="text-base font-extrabold text-[#f2cf66] tabular-nums">#${oid} · ${name}</div>
@@ -2535,26 +2655,381 @@
                 >📍 موقع العميل للدليفري</a>
               </div>` : ""}
 
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                ${phone ? `<a href="tel:+2${phone}" class="sc-touch-btn flex items-center justify-center bg-[#211b11] border border-[#D4AF37]/35 text-[#f2cf66] text-xs no-underline">📞 اتصال</a>` : ""}
+              ${phoneDigits ? `
+              <div class="grid grid-cols-2 gap-2">
+                <a href="tel:+2${escapeHtml(phoneDigits)}" class="sc-touch-btn flex items-center justify-center bg-[#211b11] border border-[#D4AF37]/35 text-[#f2cf66] text-xs no-underline">📞 اتصال (${escapeHtml(phoneDigits)})</a>
+                <a href="https://wa.me/${escapeHtml(waDigits)}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="sc-touch-btn flex items-center justify-center bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-xs no-underline">💬 واتساب العميل</a>
+              </div>` : ""}
+
+              <div class="grid grid-cols-3 gap-2">
                 <button type="button" data-order-status="${oid}" data-next-status="Preparing" class="sc-touch-btn bg-amber-950/60 border border-amber-500/40 text-amber-200 text-xs cursor-pointer">⏳ تجهيز</button>
-                <button type="button" data-order-status="${oid}" data-next-status="Delivered" class="sc-touch-btn bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-xs cursor-pointer">✅ تم التسليم</button>
+                <button type="button" data-order-status="${oid}" data-next-status="Completed" class="sc-touch-btn bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-xs cursor-pointer">✅ مكتمل</button>
                 <select data-order-status-select="${oid}" aria-label="تغيير حالة الطلب #${oid}" class="sc-input py-2 px-2 min-h-[44px] w-full">
+                  <option value="Pending" ${statusKey === "Pending" ? "selected" : ""}>قيد المراجعة</option>
                   <option value="Preparing" ${statusKey === "Preparing" ? "selected" : ""}>قيد التجهيز</option>
                   <option value="Ready" ${statusKey === "Ready" ? "selected" : ""}>جاهز للاستلام</option>
-                  <option value="Delivered" ${statusKey === "Delivered" ? "selected" : ""}>تم التوصيل</option>
+                  <option value="Delivering" ${statusKey === "Delivering" ? "selected" : ""}>جاري التوصيل</option>
                   <option value="Completed" ${statusKey === "Completed" ? "selected" : ""}>مكتمل</option>
                   <option value="Cancelled" ${statusKey === "Cancelled" ? "selected" : ""}>ملغي</option>
                 </select>
               </div>
 
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-print-order="${oid}" data-paper="80mm" class="sc-touch-btn bg-[#1b1813] border border-white/15 text-[#f7f3ea] text-xs cursor-pointer">🖨️ فاتورة 80mm</button>
-                <button type="button" data-print-order="${oid}" data-paper="58mm" class="sc-touch-btn bg-[#1b1813] border border-white/15 text-[#f7f3ea] text-xs cursor-pointer">🖨️ فاتورة 58mm</button>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-instant-print="${oid}" class="sc-btn-gold text-xs cursor-pointer">🖨️ طباعة بون</button>
+                <button type="button" data-print-order="${oid}" data-paper="80mm" class="sc-touch-btn bg-[#1b1813] border border-white/15 text-[#f7f3ea] text-xs cursor-pointer">🖨️ 80mm</button>
+                <button type="button" data-print-order="${oid}" data-paper="58mm" class="sc-touch-btn bg-[#1b1813] border border-white/15 text-[#f7f3ea] text-xs cursor-pointer">🖨️ 58mm</button>
               </div>
             </article>
           `;
         }).join("");
+      }
+
+      /* ==================== Dual Thermal Printer Engine (Web Bluetooth ESC/POS Canvas Raster + @media print) ==================== */
+
+      const BT_PRINTER_SERVICES = [
+        "000018f0-0000-1000-8000-00805f9b34fb",
+        "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+        "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+        "0000ff00-0000-1000-8000-00805f9b34fb",
+        "0000ffe0-0000-1000-8000-00805f9b34fb",
+        "0000ae30-0000-1000-8000-00805f9b34fb"
+      ];
+
+      function syncPaperSizeUi(val) {
+        const clean = val === "58mm" ? "58mm" : "80mm";
+        STATE.receiptPaperSize = clean;
+        try { localStorage.setItem(STORAGE_PAPER_SIZE_KEY, clean); } catch (err) {}
+        if ($("receiptPaperSize")) $("receiptPaperSize").value = clean;
+        if ($("settingsReceiptPaperSize")) $("settingsReceiptPaperSize").value = clean;
+      }
+
+      function updateBtPrinterBadge() {
+        const badge = $("btPrinterStatusBadge");
+        const discBtn = $("disconnectBluetoothPrinterBtn");
+        const ordersBtn = $("ordersConnectBtBtn");
+        const isConn = Boolean(STATE.btPrinter.connected && STATE.btPrinter.characteristic);
+        const devName = STATE.btPrinter.name || "طابعة حرارية";
+        if (badge) {
+          badge.textContent = isConn ? `🟢 متصلة: ${devName}` : "⚪ غير متصلة (طباعة النظام)";
+          badge.className = isConn
+            ? "text-xs font-bold px-2.5 py-1 rounded-xl bg-emerald-950/60 border border-emerald-500/45 text-emerald-200"
+            : "text-xs font-bold px-2.5 py-1 rounded-xl bg-[#110e0a] border border-white/15 text-[#b6aa92]";
+        }
+        if (discBtn) {
+          discBtn.classList.toggle("hidden", !isConn);
+        }
+        if (ordersBtn) {
+          ordersBtn.textContent = isConn ? `🟢 ${devName}` : "🖨️ ربط طابعة بلوتوث";
+        }
+      }
+
+      async function connectBluetoothPrinter(btn) {
+        if (!navigator.bluetooth || typeof navigator.bluetooth.requestDevice !== "function") {
+          showToast("⚠️ المتصفح لا يدعم Web Bluetooth — سيتم استخدام الطباعة المباشرة للنظام (80mm/58mm)", "info");
+          return false;
+        }
+        setButtonLoading(btn, true, "جاري البحث...");
+        try {
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: BT_PRINTER_SERVICES
+          });
+          if (!device || !device.gatt) {
+            throw new Error("⚠️ لم يتم اختيار طابعة بلوتوث صالحة");
+          }
+          device.addEventListener("gattserverdisconnected", () => {
+            STATE.btPrinter.connected = false;
+            STATE.btPrinter.characteristic = null;
+            STATE.btPrinter.server = null;
+            updateBtPrinterBadge();
+            showToast("🔌 تم فصل طابعة البلوتوث الحرارية", "info");
+          });
+          const server = await device.gatt.connect();
+          const services = await server.getPrimaryServices();
+          let writeChar = null;
+          for (let i = 0; i < services.length; i++) {
+            const chars = await services[i].getCharacteristics();
+            for (let j = 0; j < chars.length; j++) {
+              const p = chars[j].properties;
+              if (p && (p.writeWithoutResponse || p.write)) {
+                writeChar = chars[j];
+                break;
+              }
+            }
+            if (writeChar) break;
+          }
+          if (!writeChar) {
+            throw new Error("⚠️ لم يتم العثور على قناة كتابة ESC/POS في هذه الطابعة");
+          }
+          STATE.btPrinter = {
+            device,
+            server,
+            characteristic: writeChar,
+            connected: true,
+            name: device.name || "طابعة حرارية BLE"
+          };
+          updateBtPrinterBadge();
+          showToast(`تم ربط الطابعة "${STATE.btPrinter.name}" بنجاح 🖨️✅`);
+          return true;
+        } catch (err) {
+          if (err && err.name !== "NotFoundError") {
+            showToast(err.message || "⚠️ تعذّر ربط طابعة البلوتوث", "error");
+          }
+          return false;
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      function disconnectBluetoothPrinter() {
+        try {
+          if (STATE.btPrinter.device && STATE.btPrinter.device.gatt && STATE.btPrinter.device.gatt.connected) {
+            STATE.btPrinter.device.gatt.disconnect();
+          }
+        } catch (e) {}
+        STATE.btPrinter = { device: null, server: null, characteristic: null, connected: false, name: "" };
+        updateBtPrinterBadge();
+        showToast("تم فصل طابعة البلوتوث ✅", "info");
+      }
+
+      function wrapCanvasArabicLines(ctx, text, maxWidth) {
+        const paragraphs = String(text || "").split(/\r?\n/);
+        const lines = [];
+        paragraphs.forEach((para) => {
+          const clean = para.trim();
+          if (!clean) return;
+          const words = clean.split(/\s+/);
+          let current = "";
+          for (let i = 0; i < words.length; i++) {
+            const test = current ? `${current} ${words[i]}` : words[i];
+            if (ctx.measureText(test).width <= maxWidth) {
+              current = test;
+            } else {
+              if (current) lines.push(current);
+              current = words[i];
+            }
+          }
+          if (current) lines.push(current);
+        });
+        return lines;
+      }
+
+      function renderReceiptToCanvas(order, paperSize) {
+        const is58 = paperSize === "58mm";
+        const width = is58 ? 384 : 576;
+        const pad = is58 ? 14 : 20;
+        const innerW = width - pad * 2;
+        const fontBase = is58 ? 20 : 24;
+        const fontSmall = is58 ? 17 : 20;
+        const fontTitle = is58 ? 28 : 34;
+
+        const measureCanvas = document.createElement("canvas");
+        measureCanvas.width = width;
+        measureCanvas.height = 100;
+        const mCtx = measureCanvas.getContext("2d");
+        mCtx.direction = "rtl";
+
+        const timeStr = `${String(order.date || order.Date || "")} ${String(order.time || order.Time || "")}`.trim();
+        const branchLabel = formatBranchShortAr(order.branchId || order.BranchID);
+        const custName = String(order.customerName || order.CustomerName || "عميل");
+        const custPhone = String(order.phone || order.Phone || "");
+        const address = String(order.address || order.Address || "استلام من الفرع");
+        const pay = String(order.paymentMethod || order.PaymentMethod || "");
+        const notes = String(order.notes || order.Notes || "").trim();
+        const itemsText = String(order.itemsSummary || order.ItemsSummary || "");
+        const total = Number(order.total || order.Total || 0);
+
+        mCtx.font = `bold ${fontSmall}px Cairo, Tahoma, sans-serif`;
+        const addrLines = wrapCanvasArabicLines(mCtx, `العنوان: ${address}`, innerW);
+        const notesLines = notes ? wrapCanvasArabicLines(mCtx, `ملاحظات: ${notes}`, innerW) : [];
+        mCtx.font = `bold ${fontBase}px Cairo, Tahoma, sans-serif`;
+        const itemLines = wrapCanvasArabicLines(mCtx, itemsText, innerW);
+
+        const lineHSmall = Math.round(fontSmall * 1.45);
+        const lineHBase = Math.round(fontBase * 1.48);
+        let totalH = 36 + (fontTitle * 1.4) + (lineHSmall * 2) + 28;
+        totalH += lineHSmall * (2 + addrLines.length + notesLines.length) + 28;
+        totalH += Math.max(1, itemLines.length) * lineHBase + 32;
+        totalH += (fontTitle * 1.4) + lineHSmall + 64;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = Math.ceil(totalH);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#000000";
+        ctx.strokeStyle = "#000000";
+        ctx.direction = "rtl";
+
+        let y = 26;
+        const drawDivider = () => {
+          y += 10;
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(width - pad, y);
+          ctx.stroke();
+          ctx.restore();
+          y += 22;
+        };
+
+        ctx.textAlign = "center";
+        ctx.font = `900 ${fontTitle}px Cairo, Tahoma, sans-serif`;
+        ctx.fillText("سويت سيتي 1999", width / 2, y + fontTitle);
+        y += fontTitle * 1.35;
+
+        ctx.font = `bold ${fontSmall}px Cairo, Tahoma, sans-serif`;
+        ctx.fillText(`طلب #${String(order.orderId || order.OrderID || "")} — ${branchLabel}`, width / 2, y + fontSmall);
+        y += lineHSmall;
+        if (timeStr) {
+          ctx.fillText(timeStr, width / 2, y + fontSmall);
+          y += lineHSmall;
+        }
+        drawDivider();
+
+        ctx.textAlign = "right";
+        ctx.font = `bold ${fontSmall}px Cairo, Tahoma, sans-serif`;
+        ctx.fillText(`العميل: ${custName} (${custPhone})`, width - pad, y + fontSmall);
+        y += lineHSmall;
+        ctx.fillText(`الدفع: ${pay}`, width - pad, y + fontSmall);
+        y += lineHSmall;
+        addrLines.forEach((line) => {
+          ctx.fillText(line, width - pad, y + fontSmall);
+          y += lineHSmall;
+        });
+        notesLines.forEach((line) => {
+          ctx.fillText(line, width - pad, y + fontSmall);
+          y += lineHSmall;
+        });
+        drawDivider();
+
+        ctx.font = `bold ${fontBase}px Cairo, Tahoma, sans-serif`;
+        itemLines.forEach((line) => {
+          ctx.fillText(line, width - pad, y + fontBase);
+          y += lineHBase;
+        });
+        drawDivider();
+
+        ctx.textAlign = "center";
+        ctx.font = `900 ${fontTitle}px Cairo, Tahoma, sans-serif`;
+        ctx.fillText(`الإجمالي: ${total} ج.م`, width / 2, y + fontTitle);
+        y += fontTitle * 1.4;
+
+        ctx.font = `bold ${fontSmall}px Cairo, Tahoma, sans-serif`;
+        ctx.fillText(`شكراً لطلبكم من سويت سيتي 1999`, width / 2, y + fontSmall);
+
+        return canvas;
+      }
+
+      function canvasToEscPosRaster(canvas) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+        const widthBytes = Math.ceil(w / 8);
+        const rasterSize = widthBytes * h;
+        const header = [
+          0x1B, 0x40, // ESC @ initialize
+          0x1D, 0x76, 0x30, 0x00, // GS v 0 raster bit image
+          widthBytes & 0xFF, (widthBytes >> 8) & 0xFF,
+          h & 0xFF, (h >> 8) & 0xFF
+        ];
+        const footer = [0x1B, 0x64, 0x04, 0x1D, 0x56, 0x42, 0x00]; // Feed 4 lines + partial cut
+        const out = new Uint8Array(header.length + rasterSize + footer.length);
+        out.set(header, 0);
+
+        let offset = header.length;
+        for (let y = 0; y < h; y++) {
+          for (let xByte = 0; xByte < widthBytes; xByte++) {
+            let byteVal = 0;
+            for (let bit = 0; bit < 8; bit++) {
+              const x = xByte * 8 + bit;
+              if (x < w) {
+                const idx = (y * w + x) * 4;
+                const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+                if (lum < 160) {
+                  byteVal |= (0x80 >> bit);
+                }
+              }
+            }
+            out[offset++] = byteVal;
+          }
+        }
+        out.set(footer, offset);
+        return out;
+      }
+
+      async function sendEscPosBytesInChunks(bytes) {
+        const ch = STATE.btPrinter.characteristic;
+        if (!ch) throw new Error("⚠️ طابعة البلوتوث غير متصلة");
+        const CHUNK_SIZE = 100;
+        const canWriteNoResp = Boolean(ch.properties && ch.properties.writeWithoutResponse && typeof ch.writeValueWithoutResponse === "function");
+        for (let i = 0; i < bytes.length; i += CHUNK_SIZE) {
+          const slice = bytes.slice(i, i + CHUNK_SIZE);
+          if (canWriteNoResp) {
+            await ch.writeValueWithoutResponse(slice);
+          } else {
+            await ch.writeValue(slice);
+          }
+          await new Promise((r) => setTimeout(r, 14));
+        }
+      }
+
+      async function printOrderViaBluetooth(order, paperSize) {
+        const canvas = renderReceiptToCanvas(order, paperSize);
+        const bytes = canvasToEscPosRaster(canvas);
+        await sendEscPosBytesInChunks(bytes);
+      }
+
+      async function testBluetoothPrinter(btn) {
+        if (!STATE.btPrinter.connected || !STATE.btPrinter.characteristic) {
+          const ok = await connectBluetoothPrinter(btn);
+          if (!ok) return;
+        }
+        setButtonLoading(btn, true, "جاري الطباعة...");
+        try {
+          const sampleOrder = {
+            orderId: "TEST-99",
+            branchId: "Branch_26",
+            customerName: "اختبار الطباعة العربية",
+            phone: "01070822845",
+            address: "العاشر من رمضان - مجاورة 26",
+            paymentMethod: "كاش",
+            notes: "اختبار جودة الخط العربي 100% ESC/POS",
+            itemsSummary: "1x كنافة بالمانجو — 180 ج.م\n2x قهوة تركي سادة — 70 ج.م",
+            total: 250,
+            date: new Date().toLocaleDateString("ar-EG"),
+            time: new Date().toLocaleTimeString("ar-EG")
+          };
+          await printOrderViaBluetooth(sampleOrder, STATE.receiptPaperSize || "80mm");
+          showToast("تمت طباعة بون الاختبار العربي على طابعة البلوتوث 🖨️✅");
+        } catch (err) {
+          showToast(err.message || "⚠️ فشل إرسال بون الاختبار للطابعة", "error");
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      async function printOrderInstant(orderId, btn) {
+        const o = STATE.orders.find((x) => String(x.orderId || x.OrderID) === String(orderId));
+        if (!o) return;
+        const size = STATE.receiptPaperSize || "80mm";
+        if (STATE.btPrinter.connected && STATE.btPrinter.characteristic) {
+          setButtonLoading(btn, true, "جاري الطباعة...");
+          try {
+            await printOrderViaBluetooth(o, size);
+            showToast(`تمت طباعة بون #${orderId} بالبلوتوث فوراً 🖨️✅`);
+            return;
+          } catch (err) {
+            showToast("⚠️ تعذّر الإرسال بالبلوتوث — جاري التحويل لطباعة النظام", "info");
+          } finally {
+            setButtonLoading(btn, false);
+          }
+        }
+        printOrderReceipt(orderId, size);
       }
 
       function printOrderReceipt(orderId, paperSize) {
@@ -2567,13 +3042,13 @@
         const is58 = size === "58mm";
         const pageStyleEl = $("thermalPageStyle");
         if (pageStyleEl) {
-          pageStyleEl.textContent = `@media print { @page { size: ${is58 ? "58mm" : "80mm"} auto; margin: 2mm; } }`;
+          pageStyleEl.textContent = `@media print { @page { size: ${is58 ? "58mm" : "80mm"} auto; margin: 0; } }`;
         }
         const notes = String(o.notes || o.Notes || "").trim();
         const gpsHref = resolveOrderGpsUrl(o);
         const timeStr = `${String(o.date || o.Date || "")} ${String(o.time || o.Time || "")}`.trim();
         area.innerHTML = `
-          <div style="width:${is58 ? "48mm" : "72mm"};max-width:100%;margin:0 auto;font-family:Cairo,sans-serif;direction:rtl;color:#000;font-size:${is58 ? "10.5px" : "12px"};line-height:1.45;">
+          <div style="width:${is58 ? "48mm" : "72mm"};max-width:100%;margin:0 auto;padding:2mm 1mm;font-family:Cairo,sans-serif;direction:rtl;color:#000;font-size:${is58 ? "10.5px" : "12px"};line-height:1.45;">
             <h2 style="text-align:center;margin:0 0 4px;font-size:${is58 ? "14px" : "16px"};font-weight:800;">سويت سيتي 1999</h2>
             <p style="text-align:center;margin:0 0 6px;font-size:${is58 ? "10px" : "11.5px"};">طلب #${escapeHtml(o.orderId || o.OrderID)} — ${escapeHtml(formatBranchShortAr(o.branchId || o.BranchID))}</p>
             ${timeStr ? `<p style="text-align:center;margin:0 0 6px;font-size:${is58 ? "9.5px" : "11px"};">${escapeHtml(timeStr)}</p>` : ""}
@@ -2672,8 +3147,11 @@
         if ($("setPromoPopupEnabled")) $("setPromoPopupEnabled").checked = STATE.settings.promoPopupEnabled !== false;
         if ($("settingsApiUrl")) $("settingsApiUrl").value = STATE.apiUrl || "";
         if ($("loyIsActive")) $("loyIsActive").checked = STATE.settings.loyaltyEnabled !== false;
+        if ($("loyPointsPer100")) $("loyPointsPer100").value = String(STATE.settings.loyaltyPointsPer100 ?? 10);
         if ($("loyPointValue")) $("loyPointValue").value = String(STATE.settings.loyaltyPointValue ?? 0.5);
         if ($("loyMinRedeem")) $("loyMinRedeem").value = String(STATE.settings.loyaltyMinRedeem ?? 10);
+        syncPaperSizeUi(STATE.receiptPaperSize || "80mm");
+        updateBtPrinterBadge();
 
         renderDeliveryZones();
 
@@ -2909,14 +3387,29 @@
           const delOfferBtn = ev.target.closest("[data-delete-offer]");
           if (delOfferBtn) {
             const code = delOfferBtn.getAttribute("data-delete-offer");
-            setButtonLoading(delOfferBtn, true, "...");
-            callApi({ action: "deleteOffer", code }).then((res) => {
-              if (Array.isArray(res.offers)) STATE.offers = res.offers;
-              publishLiveUpdateToCustomers("offer_deleted");
-              renderOffers();
-              showToast(`تم حذف كود ${code} ✅`);
-            }).catch((err) => showToast(err.message, "error"))
-              .finally(() => setButtonLoading(delOfferBtn, false));
+            openConfirmModal({
+              title: "تأكيد حذف كود الخصم",
+              message: `هل تريد حذف كود الخصم (${code}) نهائياً وإيقافه عن العملاء؟`,
+              confirmLabel: "نعم، احذف الكود",
+              onConfirm: async (proceedBtn) => {
+                setButtonLoading(proceedBtn, true, "جاري الحذف...");
+                setButtonLoading(delOfferBtn, true, "...");
+                try {
+                  const res = await callApi({ action: "deleteOffer", code });
+                  if (Array.isArray(res.offers)) STATE.offers = res.offers;
+                  else STATE.offers = STATE.offers.filter((o) => String(o.code || o.Code) !== code);
+                  publishLiveUpdateToCustomers("offer_deleted");
+                  renderOffers();
+                  closeConfirmModal();
+                  showToast(`تم حذف كود ${code} ✅`);
+                } catch (err) {
+                  showToast(err.message, "error");
+                } finally {
+                  setButtonLoading(proceedBtn, false);
+                  setButtonLoading(delOfferBtn, false);
+                }
+              }
+            });
             return;
           }
           const orderStBtn = ev.target.closest("[data-order-status]");
@@ -2924,6 +3417,11 @@
             const oid = orderStBtn.getAttribute("data-order-status");
             const st = orderStBtn.getAttribute("data-next-status");
             updateOrderStatusFromUi(oid, st, orderStBtn);
+            return;
+          }
+          const instantPrintBtn = ev.target.closest("[data-instant-print]");
+          if (instantPrintBtn) {
+            printOrderInstant(instantPrintBtn.getAttribute("data-instant-print"), instantPrintBtn);
             return;
           }
           const printBtn = ev.target.closest("[data-print-order]");
@@ -2991,6 +3489,7 @@
           }
           if (e.key === "Escape") {
             $("productModal")?.classList.add("hidden");
+            closeConfirmModal();
           }
         });
 
@@ -3289,12 +3788,26 @@
           }
         });
 
-        // Orders Filters, Paper Size & Refresh
-        $("receiptPaperSize")?.addEventListener("change", (e) => {
-          const val = e.target.value === "58mm" ? "58mm" : "80mm";
-          STATE.receiptPaperSize = val;
-          try { localStorage.setItem(STORAGE_PAPER_SIZE_KEY, val); } catch (err) {}
+        // Confirm Action Modal Handlers
+        $("confirmModalCancelBtn")?.addEventListener("click", closeConfirmModal);
+        $("confirmActionModal")?.addEventListener("click", (e) => {
+          if (e.target === $("confirmActionModal")) closeConfirmModal();
         });
+        $("confirmModalProceedBtn")?.addEventListener("click", async () => {
+          if (typeof STATE.pendingConfirmHandler === "function") {
+            await STATE.pendingConfirmHandler($("confirmModalProceedBtn"));
+          } else {
+            closeConfirmModal();
+          }
+        });
+
+        // Orders Filters, Paper Size, Bluetooth Thermal Printer & Refresh
+        $("receiptPaperSize")?.addEventListener("change", (e) => syncPaperSizeUi(e.target.value));
+        $("settingsReceiptPaperSize")?.addEventListener("change", (e) => syncPaperSizeUi(e.target.value));
+        $("connectBluetoothPrinterBtn")?.addEventListener("click", (e) => connectBluetoothPrinter(e.currentTarget));
+        $("ordersConnectBtBtn")?.addEventListener("click", (e) => connectBluetoothPrinter(e.currentTarget));
+        $("testBluetoothPrinterBtn")?.addEventListener("click", (e) => testBluetoothPrinter(e.currentTarget));
+        $("disconnectBluetoothPrinterBtn")?.addEventListener("click", disconnectBluetoothPrinter);
         $("ordersBranchFilter")?.addEventListener("change", renderOrders);
         $("ordersStatusFilter")?.addEventListener("change", renderOrders);
         $("refreshOrdersBtn")?.addEventListener("click", async () => {
@@ -3425,11 +3938,16 @@
           e.preventDefault();
           const btn = $("saveLoyaltySettingsBtn");
           const isActive = Boolean($("loyIsActive")?.checked);
+          const pointsPer100 = Math.max(1, Math.floor(Number(normalizeDigits($("loyPointsPer100")?.value || "10")) || 10));
           const pointValue = Math.max(0.05, Number(normalizeDigits($("loyPointValue")?.value || "0.5")) || 0.5);
           const minRedeem = Math.max(1, Math.floor(Number(normalizeDigits($("loyMinRedeem")?.value || "10")) || 10));
           setButtonLoading(btn, true, "جاري الحفظ...");
           try {
-            const res = await callApi({ action: "updateLoyaltySettings", isActive, pointValue, minRedeem });
+            const res = await callApi({ action: "updateLoyaltySettings", isActive, pointsPer100, pointValue, minRedeem });
+            STATE.settings.loyaltyEnabled = isActive;
+            STATE.settings.loyaltyPointsPer100 = pointsPer100;
+            STATE.settings.loyaltyPointValue = pointValue;
+            STATE.settings.loyaltyMinRedeem = minRedeem;
             if (res.settings) STATE.settings = Object.assign({}, STATE.settings, res.settings);
             publishLiveUpdateToCustomers("loyalty_settings_saved");
             renderBranchesAndSettings();
@@ -3470,8 +3988,8 @@
           e.preventDefault();
           const p1 = ($("newPinInput").value || "").trim();
           const p2 = ($("confirmPinInput").value || "").trim();
-          if (p1.length < 4 || p1.length > 32) {
-            showToast("⚠️ الرقم السري يجب أن يكون 4 أحرف أو أرقام على الأقل", "error");
+          if (p1.length < 2 || p1.length > 32) {
+            showToast("⚠️ الرقم السري يجب أن يكون بين حرفين و32 حرفاً أو رقماً", "error");
             return;
           }
           if (p1 !== p2) {
@@ -3536,7 +4054,8 @@
             STATE.receiptPaperSize = savedPaper;
           }
         } catch (e) {}
-        if ($("receiptPaperSize")) $("receiptPaperSize").value = STATE.receiptPaperSize;
+        syncPaperSizeUi(STATE.receiptPaperSize);
+        updateBtPrinterBadge();
 
         bindAllEvents();
         const initialUrl = resolveApiUrl();
